@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONITA - Predicción de Medidas de Mitigación Ambiental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <div class="mb-3">
+                        <img src="/static/monita_logo.png" alt="MONITA Logo" class="monita-logo mb-3" style="max-height: 120px;">
+                    </div>
+                    <h2 class="h5 mb-3 text-muted">Modelo de Orientación basado en Narrativas para Inferencia de Tratamiento Ambiental</h2>
+                    <p class="text-muted mb-2">
+                        <small>Predicción de Medidas de Mitigación Ambiental</small>
+                    </p>
+                    <p class="text-muted small">
+                        Esta herramienta toma un texto descriptivo de una sub-actividad o proyecto rural
+                        y devuelve las posibles medidas de mitigación ambiental asociadas (clasificación multi-etiqueta).
+                    </p>
+                    <p class="text-muted small">
+                        <strong>Nota:</strong> Los resultados son indicativos y requieren validación experta.
+                    </p>
+                    <p class="text-muted small mt-3">
+                        <span class="badge bg-secondary">Versión 2.0 (Beta)</span>
+                    </p>
+                </div>
+
+                <!-- Input Section -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Ingrese la narrativa del proyecto</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="predictionForm">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label for="textInput" class="form-label mb-0">Descripción de la sub-actividad/proyecto (en español):</label>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="clearTextBtn" title="Limpiar texto">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16">
+                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+                                        </svg>
+                                        Limpiar
+                                    </button>
+                                </div>
+                                <textarea 
+                                    class="form-control" 
+                                    id="textInput" 
+                                    rows="8" 
+                                    placeholder="Escriba o pegue aquí la descripción textual de la sub-actividad o proyecto rural..."
+                                    required
+                                ></textarea>
+                                <div class="form-text">
+                                    <span id="charCount">0</span> / <strong>6000</strong> caracteres | 
+                                    <span id="wordCount">0</span> palabras
+                                    <span id="charWarning" class="text-warning ms-2 d-none"></span>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="thresholdInput" class="form-label">Umbral de confianza (opcional):</label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        id="thresholdInput" 
+                                        min="0" 
+                                        max="1" 
+                                        step="0.01" 
+                                        placeholder="Dejar vacío para umbrales optimizados"
+                                    >
+                                    <div class="form-text">Dejar vacío para usar umbrales optimizados por etiqueta (valor sugerido: 0.5)</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="topKInput" class="form-label">Mostrar top K etiquetas (opcional):</label>
+                                    <input 
+                                        type="number" 
+                                        class="form-control" 
+                                        id="topKInput" 
+                                        min="1" 
+                                        max="50" 
+                                        placeholder="Todas las que superen el umbral"
+                                    >
+                                    <div class="form-text">Dejar vacío para mostrar solo las que superen el umbral</div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100" id="predictBtn">
+                                <span class="spinner-border spinner-border-sm d-none" id="loadingSpinner" role="status"></span>
+                                <span id="btnText">Predecir Medidas</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="card shadow-sm mb-4 d-none" id="resultsCard">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Resultados de la Predicción</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="resultsContent"></div>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div class="alert alert-danger d-none" id="errorAlert" role="alert">
+                    <h5 class="alert-heading">Error</h5>
+                    <p id="errorMessage"></p>
+                </div>
+
+                <!-- Warning Section -->
+                <div class="alert alert-warning d-none" id="warningAlert" role="alert">
+                    <h5 class="alert-heading">Advertencia</h5>
+                    <p id="warningMessage"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-5 py-4 bg-light text-center">
+        <div class="container">
+            <p class="text-muted small mb-1">
+                <strong>MONITA</strong> - Modelo de Orientación basado en Narrativas para Inferencia de Tratamiento Ambiental
+            </p>
+            <p class="text-muted small mb-0">
+                Versión 2.0 (Beta) | Los resultados son indicativos y requieren validación experta
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
+

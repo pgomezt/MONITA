@@ -1,0 +1,80 @@
+# Archivos y carpetas a ignorar al construir imagen Docker
+# Reduce tamaño de imagen y acelera build
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+.venv
+venv_*/
+
+# Archivos de configuración local
+.env
+.env.local
+*.log
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Documentación (no necesaria en producción)
+*.md
+!README.md
+CHANGELOG.md
+INSTALACION.md
+QUICKSTART.md
+INDICE_CAPITULOS.md
+GUIA_*.md
+Capitulo_*.md
+Diagramas_y_Capturas.md
+
+# Scripts de desarrollo
+*.bat
+*.sh
+run*.bat
+run*.sh
+crear_*.bat
+
+# Ejemplos y plantillas
+*.ejemplo
+.ejemplo
+*_ejemplo.*
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Archivos temporales
+*.tmp
+*.bak
+*.cache
+
+# No incluir modelo si está en Cloud Storage (comentar si lo incluyes en imagen)
+# modelo/
+# OutputModelos/
+
+# No incluir Excel si vas a subirlo por separado (comentar si lo incluyes)
+# MedidasAmbientales.xlsx
+
+
+

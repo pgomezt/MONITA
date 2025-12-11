@@ -1,0 +1,84 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+*.whl
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+.venv
+venv_*/
+.venv/
+
+# Archivos de configuración local
+.env
+.env.local
+*.log
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales
+*.tmp
+*.bak
+*.cache
+
+# Modelos (opcional: descomentar si el modelo es muy grande y prefieres usar Cloud Storage)
+# modelo/
+# *.keras
+# *.h5
+# *.pkl
+# *.npy
+
+# Archivos grandes de datos (opcional)
+# *.xlsx
+# *.csv
+
+# Documentos Word (opcional, si no quieres subirlos)
+# *.docx
+
+# Archivos de ejemplo
+*.ejemplo
+.ejemplo
+*_ejemplo.*
+
+# Scripts de desarrollo local
+*.bat
+*.sh
+run*.bat
+run*.sh
+crear_*.bat
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+

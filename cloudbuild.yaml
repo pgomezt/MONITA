@@ -1,0 +1,54 @@
+# Archivo de configuración para Google Cloud Build
+# Usar con: gcloud builds submit --config=cloudbuild.yaml
+# 
+# Este archivo automatiza: construcción de imagen, push a registry, y despliegue a Cloud Run
+
+steps:
+  # Paso 1: Construir imagen Docker
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/monita', '.']
+  
+  # Paso 2: Subir imagen a Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/monita']
+  
+  # Paso 3: Desplegar a Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'monita'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/monita'
+      - '--region'
+      - 'us-central1'  # Cambiar región si prefieres otra (europe-west1, asia-east1, etc.)
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'  # Permite acceso público sin autenticación
+      - '--memory'
+      - '2Gi'  # 2 GB mínimo para TensorFlow, aumentar a 4Gi si es necesario
+      - '--cpu'
+      - '2'  # 2 CPUs, aumentar a 4 si es necesario
+      - '--timeout'
+      - '300'  # 5 minutos (300 segundos) para permitir cold start con carga de modelo
+      - '--max-instances'
+      - '10'  # Máximo 10 instancias simultáneas
+      - '--min-instances'
+      - '0'  # Permite escalar a 0 para ahorrar costos (cambiar a 1 para evitar cold starts)
+      - '--set-env-vars'
+      - 'MODEL_DIR=/app/modelo'  # Variable de entorno para la ruta del modelo
+
+# Imagen resultante que se guardará en Container Registry
+images:
+  - 'gcr.io/$PROJECT_ID/monita'
+
+# Opciones de build
+options:
+  machineType: 'E2_HIGHCPU_8'  # Máquina más potente para builds más rápidos (opcional)
+  logging: CLOUD_LOGGING_ONLY
+
+# Timeout del build completo (30 minutos)
+timeout: '1800s'
+
+
